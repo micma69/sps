@@ -1,0 +1,23 @@
+#dependencies such as
+node_modules/
+
+# env variables such as
+.env
+.env.*
+
+# database
+*.database
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log   
+npm-debut.log*
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
