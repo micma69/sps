@@ -1,0 +1,309 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    color: #252525;
+}
+
+.container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.hero {
+    text-align: center;
+    background: white;
+    padding: 60px 40px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    max-width: 550px;
+    width: 100%;
+}
+
+.hero h1 {
+    font-size: 64px;
+    color: #1769aa;
+    margin-bottom: 8px;
+}
+
+.hero h2 {
+    font-size: 24px;
+    margin-bottom: 16px;
+}
+
+.hero p {
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+.button {
+    display: inline-block;
+    background: #1769aa;
+    color: white;
+    text-decoration: none;
+    padding: 14px 28px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.button:hover {
+    background: #105184;
+}
+
+.transaction-form {
+    max-width: 550px;
+    text-align: left;
+}
+
+.transaction-form h1,
+.transaction-form h2,
+.transaction-form > p {
+    text-align: center;
+}
+
+.transaction-form form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.transaction-form label {
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.transaction-form input,
+.transaction-form select,
+.transaction-form textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.transaction-form textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.transaction-form button {
+    margin-top: 15px;
+}
+
+.back-link {
+    display: block;
+    text-align: center;
+    margin-top: 25px;
+    color: #1769aa;
+    text-decoration: none;
+}
+
+
+.home-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.home-buttons .button {
+    min-width: 150px;
+    text-align: center;
+}
+
+
+/* Customer table */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+.table-container table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    font-size: 14px;
+}
+
+.table-container th,
+.table-container td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.table-container th {
+    background: #1769aa;
+    color: white;
+}
+
+.table-container tr:nth-child(even) {
+    background: #f4f6f9;
+}
+
+.transaction-form hr {
+    border: 0;
+    border-top: 1px solid #ddd;
+    margin: 30px 0;
+}
+
+.transaction-form #formMessage {
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+
+/* Transaction type indicators */
+
+.transaction-out {
+    color: #1769aa;
+    font-weight: bold;
+}
+
+.transaction-return {
+    color: #16834a;
+    font-weight: bold;
+}
+
+
+/* Customer records sorting */
+
+.sort-button {
+    background: transparent;
+    border: none;
+    color: white;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.sort-button:hover {
+    text-decoration: underline;
+}
+
+/* Customer pallet balance */
+
+.positive-balance {
+    color: #1769aa;
+    font-weight: bold;
+}
+
+.negative-balance {
+    color: #c62828;
+    font-weight: bold;
+}
+
+.zero-balance {
+    color: #16834a;
+    font-weight: bold;
+}
+
+
+/* Customer status */
+
+.customer-active {
+    color: #16834a;
+    font-weight: bold;
+}
+
+.customer-inactive {
+    color: #c62828;
+    font-weight: bold;
+}
+
+/* Customer action buttons */
+
+.action-button {
+    padding: 7px 10px;
+    margin: 3px;
+    border: 1px solid #1769aa;
+    border-radius: 5px;
+    background: white;
+    color: #1769aa;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.action-button:hover {
+    background: #1769aa;
+    color: white;
+}
+
+
+/* Main menu layout */
+
+.main-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    width: fit-content;
+    min-width: 0;
+    max-width: 100%;
+    margin: 25px auto;
+}
+
+.menu-button {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 14px 22px;
+    text-align: center;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* Main page button colors */
+
+.transaction-button {
+    background-color: #dc3545;
+    color: white;
+}
+
+.records-button {
+    background-color: #1769aa;
+    color: white;
+}
+
+.customer-button {
+    background-color: #198754;
+    color: white;
+}
+
+/* Records page button colors */
+
+.transaction-records-button {
+    background-color: #ffc107;
+    color: #212121;
+}
+
+.customer-records-button {
+    background-color: aquamarine;
+    color: #212121;
+}
+
+/* Button hover effects */
+
+.menu-button:hover {
+    filter: brightness(0.9);
+}

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Management</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <main class="container">
+        <section class="hero transaction-form">
+
+            <h1>SPS</h1>
+            <h2>Customer Management</h2>
+            <p>Register and manage your customers.</p>
+
+            <form id="customerForm">
+                <label for="customerName">Customer Name</label>
+                <input
+                    type="text"
+                    id="customerName"
+                    name="name"
+                    placeholder="Enter customer name"
+                    required
+                >
+
+                <label for="customerAddress">Address</label>
+                <textarea
+                    id="customerAddress"
+                    name="address"
+                    placeholder="Enter customer address"
+                ></textarea>
+
+                <label for="customerPhone">Phone Number</label>
+                <input
+                    type="tel"
+                    id="customerPhone"
+                    name="phone"
+                    placeholder="Enter phone number"
+                >
+
+                <button type="submit" class="button">
+                    Register Customer
+                </button>
+            </form>
+
+            <p id="formMessage" role="status"></p>
+
+            <hr>
+
+            <h2>Registered Customers</h2>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Customer Name</th>
+                            <th>Address</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customerTableBody">
+                        <tr>
+                            <td colspan="6">Loading customers...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="tableMessage" role="status"></p>
+
+            <a href="/records" class="back-link">
+                Back to Records
+            </a>
+
+        </section>
+    </main>
+
+    <script>
+        const customerForm = document.getElementById('customerForm');
+        const customerTableBody =
+            document.getElementById('customerTableBody');
+        const formMessage = document.getElementById('formMessage');
+        const tableMessage = document.getElementById('tableMessage');
+
+        async function loadCustomers() {
+            try {
+                const response = await fetch('/api/customers');
+
+                if (!response.ok) {
+                    throw new Error('Failed to load customers.');
+                }
+
+                const customers = await response.json();
+
+                customerTableBody.replaceChildren();
+
+                if (customers.length === 0) {
+                    const row = document.createElement('tr');
+                    const cell = document.createElement('td');
+                    cell.colSpan = 6;
+                    cell.textContent = 'No customers registered yet.';
+                    row.appendChild(cell);
+                    customerTableBody.appendChild(row);
+                    return;
+                }
+
+                customers.forEach((customer, index) => {
+                    const row = document.createElement('tr');
+
+                    const values = [
+                        index + 1,
+                        customer.name,
+                        customer.address || '-',
+                        customer.phone || '-',
+                        customer.is_active ? 'ACTIVE' : 'INACTIVE'
+                    ];
+
+                    values.forEach((value, columnIndex) => {
+                        const cell = document.createElement('td');
+                        cell.textContent = value;
+
+                        if (columnIndex === 4) {
+                            cell.classList.add(
+                                customer.is_active
+                                    ? 'customer-active'
+                                    : 'customer-inactive'
+                            );
+                        }
+
+                        row.appendChild(cell);
+                    });
+
+                    const actionCell = document.createElement('td');
+
+                    const editButton = document.createElement('button');
+                    editButton.textContent = 'Edit';
+                    editButton.className = 'action-button';
+                    editButton.addEventListener('click', () => {
+                        editCustomer(customer);
+                    });
+
+                    actionCell.appendChild(editButton);
+
+                    const statusButton = document.createElement('button');
+                    statusButton.textContent =
+                        customer.is_active ? 'Deactivate' : 'Reactivate';
+                    statusButton.className = 'action-button';
+
+                    statusButton.addEventListener('click', () => {
+                        changeCustomerStatus(customer);
+                    });
+
+                    actionCell.appendChild(statusButton);
+                    row.appendChild(actionCell);
+
+                    customerTableBody.appendChild(row);
+                });
+
+            } catch (error) {
+                console.error(error);
+                tableMessage.textContent = error.message;
+            }
+        }
+
+        async function editCustomer(customer) {
+            const name = prompt('Customer name:', customer.name);
+
+            if (name === null) return;
+
+            if (!name.trim()) {
+                alert('Customer name cannot be empty.');
+                return;
+            }
+
+            const address = prompt(
+                'Customer address:',
+                customer.address || ''
+            );
+
+            if (address === null) return;
+
+            const phone = prompt(
+                'Customer phone:',
+                customer.phone || ''
+            );
+
+            if (phone === null) return;
+
+            try {
+                const response = await fetch(
+                    `/api/customers/${customer.id}`,
+                    {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            name,
+                            address,
+                            phone
+                        })
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message);
+                }
+
+                tableMessage.textContent = result.message;
+                await loadCustomers();
+
+            } catch (error) {
+                tableMessage.textContent = error.message;
+            }
+        }
+
+        async function changeCustomerStatus(customer) {
+            const action = customer.is_active
+                ? 'deactivate'
+                : 'activate';
+
+            const confirmation = confirm(
+                `Are you sure you want to ${action} ${customer.name}?`
+            );
+
+            if (!confirmation) return;
+
+            try {
+                const response = await fetch(
+                    `/api/customers/${customer.id}/${action}`,
+                    { method: 'PATCH' }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message);
+                }
+
+                tableMessage.textContent = result.message;
+                await loadCustomers();
+
+            } catch (error) {
+                tableMessage.textContent = error.message;
+            }
+        }
+
+        customerForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const customerData = {
+                name: document.getElementById('customerName').value,
+                address: document.getElementById('customerAddress').value,
+                phone: document.getElementById('customerPhone').value
+            };
+
+            try {
+                const response = await fetch('/api/customers', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(customerData)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message);
+                }
+
+                formMessage.textContent = result.message;
+                formMessage.style.color = 'green';
+
+                customerForm.reset();
+                await loadCustomers();
+
+            } catch (error) {
+                formMessage.textContent = error.message;
+                formMessage.style.color = 'red';
+            }
+        });
+
+        loadCustomers();
+    </script>
+
+</body>
+</html>

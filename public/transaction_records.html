@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Records</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <main class="container">
+        <section class="hero transaction-form">
+
+            <h1>SPS</h1>
+            <h2>Transaction Records</h2>
+
+            <p>
+                View all recorded pallet transactions.
+            </p>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Date</th>
+                            <th>Customer</th>
+                            <th>Type</th>
+                            <th>Quantity</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="transactionTableBody">
+                        <tr>
+                            <td colspan="6">Loading transactions...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="tableMessage" role="status"></p>
+
+            <a href="/transactions" class="back-link">
+                Add New Transaction
+            </a>
+
+            <a href="/records" class="back-link">
+                Back to Records
+            </a>
+
+        </section>
+    </main>
+
+    <script>
+        const transactionTableBody =
+            document.getElementById('transactionTableBody');
+
+        const tableMessage =
+            document.getElementById('tableMessage');
+
+        async function loadTransactions() {
+            try {
+                const response = await fetch('/api/transactions');
+
+                if (!response.ok) {
+                    throw new Error('Failed to load transactions.');
+                }
+
+                const transactions = await response.json();
+
+                transactionTableBody.replaceChildren();
+
+                if (transactions.length === 0) {
+                    const row = document.createElement('tr');
+                    const cell = document.createElement('td');
+
+                    cell.colSpan = 6;
+                    cell.textContent = 'No transactions recorded yet.';
+
+                    row.appendChild(cell);
+                    transactionTableBody.appendChild(row);
+
+                    return;
+                }
+
+                transactions.forEach((transaction, index) => {
+                    const row = document.createElement('tr');
+
+                    const values = [
+                        index + 1,
+                        transaction.transaction_date,
+                        transaction.customer_name,
+                        transaction.transaction_type,
+                        transaction.quantity,
+                        transaction.notes || '-'
+                    ];
+
+                    values.forEach((value, columnIndex) => {
+                        const cell = document.createElement('td');
+
+                        cell.textContent = value;
+
+                        if (columnIndex === 3) {
+                            cell.classList.add(
+                                value === 'OUT'
+                                    ? 'transaction-out'
+                                    : 'transaction-return'
+                            );
+                        }
+
+                        row.appendChild(cell);
+                    });
+
+                    transactionTableBody.appendChild(row);
+                });
+
+            } catch (error) {
+                console.error(error);
+
+                transactionTableBody.replaceChildren();
+
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+
+                cell.colSpan = 6;
+                cell.textContent = 'Unable to load transaction records.';
+
+                row.appendChild(cell);
+                transactionTableBody.appendChild(row);
+            }
+        }
+
+        loadTransactions();
+    </script>
+
+</body>
+</html>

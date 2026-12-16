@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pallet Transactions - SPS</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <main class="container">
+        <section class="hero transaction-form">
+
+            <h1>SPS</h1>
+            <h2>Pallet Transactions</h2>
+
+            <p>Record pallet movements for each customer.</p>
+
+            <form id="transactionForm">
+
+                <label for="customer">Customer Name</label>
+                <select id="customer" name="customer_id" required>
+                    <option value="">Loading customers...</option>
+                </select>
+
+                <label for="transactionType">Transaction Type</label>
+                <select
+                    id="transactionType"
+                    name="transaction_type"
+                    required
+                >
+                    <option value="">Select transaction type</option>
+                    <option value="OUT">Pallet OUT</option>
+                    <option value="RETURN">Pallet RETURN</option>
+                </select>
+
+                <label for="quantity">Quantity</label>
+                <input
+                    type="number"
+                    id="quantity"
+                    name="quantity"
+                    min="1"
+                    step="1"
+                    placeholder="Enter pallet quantity"
+                    required
+                >
+
+                <label for="transactionDate">Transaction Date</label>
+                <input
+                    type="date"
+                    id="transactionDate"
+                    name="transaction_date"
+                    required
+                >
+
+                <label for="notes">Notes (Optional)</label>
+                <textarea
+                    id="notes"
+                    name="notes"
+                    placeholder="Additional information"
+                ></textarea>
+
+                <button type="submit" class="button">
+                    Submit Transaction
+                </button>
+
+            </form>
+
+            <p id="formMessage" role="status"></p>
+
+            <a href="/" class="back-link">Back to Home</a>
+
+        </section>
+    </main>
+
+    <script>
+        const transactionForm =
+            document.getElementById('transactionForm');
+
+        const customerSelect =
+            document.getElementById('customer');
+
+        const formMessage =
+            document.getElementById('formMessage');
+
+        // Load registered customers
+        async function loadCustomers() {
+            try {
+                const response = await fetch('/api/customers/active');
+
+                if (!response.ok) {
+                    throw new Error('Failed to load customers.');
+                }
+
+                const customers = await response.json();
+
+                customerSelect.replaceChildren();
+
+                const defaultOption = document.createElement('option');
+                defaultOption.value = '';
+                defaultOption.textContent = 'Select customer';
+                customerSelect.appendChild(defaultOption);
+
+                customers.filter(customer => customer.is_active === 1)
+                customers.forEach(customer => {
+                    const option = document.createElement('option');
+
+                    option.value = customer.id;
+                    option.textContent = customer.name;
+
+                    customerSelect.appendChild(option);
+                });
+
+                if (customers.length === 0) {
+                    customerSelect.disabled = true;
+
+                    formMessage.textContent =
+                        'Please register a customer first.';
+                }
+
+            } catch (error) {
+                console.error(error);
+
+                customerSelect.disabled = true;
+                formMessage.textContent = error.message;
+            }
+        }
+
+        // Submit transaction
+        transactionForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const transactionData = {
+                customer_id: customerSelect.value,
+                transaction_type:
+                    document.getElementById('transactionType').value,
+                quantity:
+                    document.getElementById('quantity').value,
+                transaction_date:
+                    document.getElementById('transactionDate').value,
+                notes:
+                    document.getElementById('notes').value
+            };
+
+            try {
+                const response = await fetch('/api/transactions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(transactionData)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message);
+                }
+
+                formMessage.textContent = result.message;
+                formMessage.style.color = 'green';
+
+                transactionForm.reset();
+
+            } catch (error) {
+                formMessage.textContent = error.message;
+                formMessage.style.color = 'red';
+            }
+        });
+
+        loadCustomers();
+    </script>
+
+</body>
+</html>

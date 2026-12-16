@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Records</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <main class="container">
+        <section class="hero transaction-form">
+
+            <h1>SPS</h1>
+            <h2>Customer Records</h2>
+
+            <p>
+                View pallet balances for each customer.
+            </p>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>
+                                <button class="sort-button" data-sort="name">
+                                    Customer Name
+                                </button>
+                            </th>
+                            <th>
+                                <button class="sort-button" data-sort="total_out">
+                                    Total OUT
+                                </button>
+                            </th>
+                            <th>
+                                <button class="sort-button" data-sort="total_return">
+                                    Total RETURN
+                                </button>
+                            </th>
+                            <th>
+                                <button class="sort-button" data-sort="balance">
+                                    Balance
+                                </button>
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="customerRecordsBody">
+                        <tr>
+                            <td colspan="5">Loading customer records...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="tableMessage" role="status"></p>
+
+            <a href="/customer-management" class="back-link">
+                Manage Customers
+            </a>
+
+            <a href="/records" class="back-link">
+                Back to Records
+            </a>
+
+        </section>
+    </main>
+
+    <script>
+        const tableBody =
+            document.getElementById('customerRecordsBody');
+
+        const tableMessage =
+            document.getElementById('tableMessage');
+
+        const sortButtons =
+            document.querySelectorAll('.sort-button');
+
+        let currentSort = 'balance';
+        let currentOrder = 'desc';
+
+        async function loadCustomerRecords() {
+            try {
+                const response = await fetch(
+                    `/api/customer-records?sort=${currentSort}&order=${currentOrder}`
+                );
+
+                if (!response.ok) {
+                    throw new Error('Failed to load customer records.');
+                }
+
+                const customers = await response.json();
+
+                tableBody.replaceChildren();
+
+                if (customers.length === 0) {
+                    const row = document.createElement('tr');
+                    const cell = document.createElement('td');
+
+                    cell.colSpan = 5;
+                    cell.textContent = 'No customers registered yet.';
+
+                    row.appendChild(cell);
+                    tableBody.appendChild(row);
+
+                    return;
+                }
+
+                customers.forEach((customer, index) => {
+                    const row = document.createElement('tr');
+
+                    const values = [
+                        index + 1,
+                        customer.name,
+                        customer.total_out,
+                        customer.total_return,
+                        customer.balance
+                    ];
+
+                    values.forEach((value, columnIndex) => {
+                        const cell = document.createElement('td');
+
+                        cell.textContent = value;
+
+                        if (columnIndex === 4) {
+                            cell.classList.add(
+                                customer.balance > 0
+                                    ? 'positive-balance'
+                                    : customer.balance < 0
+                                        ? 'negative-balance'
+                                        : 'zero-balance'
+                            );
+                        }
+
+                        row.appendChild(cell);
+                    });
+
+                    tableBody.appendChild(row);
+                });
+
+            } catch (error) {
+                console.error(error);
+
+                tableBody.replaceChildren();
+
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+
+                cell.colSpan = 5;
+                cell.textContent = 'Unable to load customer records.';
+
+                row.appendChild(cell);
+                tableBody.appendChild(row);
+            }
+        }
+
+        // Handle sorting
+        sortButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const selectedSort = button.dataset.sort;
+
+                if (currentSort === selectedSort) {
+                    currentOrder =
+                        currentOrder === 'desc' ? 'asc' : 'desc';
+                } else {
+                    currentSort = selectedSort;
+                    currentOrder = 'desc';
+                }
+
+                updateSortButtons();
+                loadCustomerRecords();
+            });
+        });
+
+        function updateSortButtons() {
+            sortButtons.forEach(button => {
+                const selected = button.dataset.sort === currentSort;
+
+                const originalLabels = {
+                    name: 'Customer Name',
+                    total_out: 'Total OUT',
+                    total_return: 'Total RETURN',
+                    balance: 'Balance'
+                };
+
+                button.textContent = originalLabels[button.dataset.sort];
+
+                if (selected) {
+                    button.textContent +=
+                        currentOrder === 'desc' ? ' ▼' : ' ▲';
+                }
+            });
+        }
+
+        updateSortButtons();
+        loadCustomerRecords();
+    </script>
+
+</body>
+</html>
