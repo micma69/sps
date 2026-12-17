@@ -1,0 +1,16 @@
+services:
+  sps:
+    build: .
+    container_name: sps-app
+
+    ports:
+      - "3000:3000"
+
+    environment:
+      DB_PATH: /app/sps.db
+      NODE_ENV: production
+
+    volumes:
+      - ./sps.db:/app/sps.db
+
+    restart: unless-stopped

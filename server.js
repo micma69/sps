@@ -152,7 +152,7 @@ app.post('/api/transactions', (req, res) => {
 });
 
  // Database connection
-const db = new Database(path.join(__dirname, 'sps.db'));
+const db = new Database(process.env.DB_PATH || path.join(__dirname, 'sps.db')); // diganti jadi bisa lokasi db dikonfigurasi melalui env variable
 
 // Enable foreign key constraints
 db.pragma('foreign_keys = ON');
