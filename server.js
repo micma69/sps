@@ -28,7 +28,7 @@ app.get('/transaction-records', (req, res) => {
 
 
 // Customer Management page
-app.get('/customer-management', (req, res) => {
+app.get('/customer_management', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'customer_management.html'));
 });
 
