@@ -28,7 +28,7 @@ app.get('/transaction-records', (req, res) => {
 
 
 // Customer Management page
-app.get('/customer_management', (req, res) => {
+app.get('/customer-management', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'customer_management.html'));
 });
 
@@ -429,7 +429,7 @@ app.patch('/api/customers/:id/activate', (req, res) => {
 /* CUSTOMER RECORDS API */
 
 // Get customer pallet summaries
-app.get('/api/customer_records', (req, res) => {
+app.get('/api/customer-records', (req, res) => {
     try {
         const allowedSortColumns = {
             name: 'c.name',
@@ -495,7 +495,7 @@ app.get('/api/customer_records', (req, res) => {
 });
 
  // Customer Records page
-app.get('/customer_records', (req, res) => {
+app.get('/customer-records', (req, res) => {
     res.sendFile(
         path.join(__dirname, 'public', 'customer_records.html')
     );
